@@ -1,0 +1,60 @@
+{
+  "name": "dsh-plugin-personalization-dafeiyu",
+  "version": "0.1.0",
+  "description": "Personalize DeepSeek Harness with KV-cache-friendly global or main-chat instructions and switchable persona presets.",
+  "license": "MIT",
+  "author": "DBSoH",
+  "type": "module",
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DBSoH/dsh-plugin-personalization-dafeiyu.git"
+  },
+  "homepage": "https://github.com/DBSoH/dsh-plugin-personalization-dafeiyu#readme",
+  "bugs": {
+    "url": "https://github.com/DBSoH/dsh-plugin-personalization-dafeiyu/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "dsh-bundle",
+    "personalization",
+    "persona",
+    "system-prompt"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/plugin.test.mjs",
+    "pack:release": "npm pack"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}

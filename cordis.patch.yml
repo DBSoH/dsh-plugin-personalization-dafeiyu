@@ -1,0 +1,11 @@
+- insert:
+    - id: personalization-dafeiyu
+      name: 'dsh-plugin-personalization-dafeiyu'
+      config:
+        enabled: true
+        scope: 'main-only'
+        activePresetId: 'default'
+        presets:
+          - id: 'default'
+            name: '默认预设'
+            instructions: ''

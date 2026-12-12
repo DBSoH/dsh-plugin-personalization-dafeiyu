@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Personalization",
+    "description": "Choose what the assistant should remember and how it responds. Open Settings → Personalization to manage switchable persona presets, toggle personalization on or off, and choose between main-chat-only or global (including subagents) scope. Appends instructions to the tail of the system prompt to preserve prefix KV Cache; disabling or turning off the plugin stops injection while keeping your saved presets intact."
+  }
+}
