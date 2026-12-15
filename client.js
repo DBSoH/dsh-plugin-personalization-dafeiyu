@@ -11,7 +11,7 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const { useState, useEffect, useRef, useMemo } = React
+    const { useState, useEffect, useId, useRef, useMemo } = React
 
     const ENTRY_ID = 'personalization-dafeiyu'
     const SECTION_ID = 'personalization-dafeiyu'
@@ -22,6 +22,8 @@ window.__ModuleLoader__.load({
       name: '默认预设',
       instructions: '',
     }
+
+    const SCOPE_VALUES = ['main-only', 'global']
 
     const zh = {
       nav: '个性化',
@@ -46,6 +48,7 @@ window.__ModuleLoader__.load({
       presetRename: '重命名',
       presetDuplicate: '复制',
       presetDelete: '删除',
+      presetNameLabel: '预设名称',
       presetCreatePlaceholder: '输入新预设名称…',
       presetRenamePlaceholder: '输入预设名称…',
       presetNameEmpty: '预设名称不能为空。',
@@ -65,9 +68,9 @@ window.__ModuleLoader__.load({
       discard: '放弃更改',
       save: '保存',
       saving: '保存中…',
-      statusDirty: '有未保存的更改（Ctrl+S 保存）',
+      statusDirty: '有未保存的更改（Ctrl/⌘+S 保存）',
       statusSaved: '已保存，将在下一轮对话生效',
-      statusSaveFailed: '保存未生效（可能存在并发修改），你的草稿已保留，请重试。',
+      statusSaveFailed: '保存未生效（配置可能已在别处更新，或校验未通过）。你的草稿已保留；请放弃更改以载入最新配置后再试。',
     }
 
     const en = {
@@ -93,6 +96,7 @@ window.__ModuleLoader__.load({
       presetRename: 'Rename',
       presetDuplicate: 'Duplicate',
       presetDelete: 'Delete',
+      presetNameLabel: 'Preset name',
       presetCreatePlaceholder: 'New preset name…',
       presetRenamePlaceholder: 'Preset name…',
       presetNameEmpty: 'Preset name cannot be empty.',
@@ -112,9 +116,9 @@ window.__ModuleLoader__.load({
       discard: 'Discard',
       save: 'Save',
       saving: 'Saving…',
-      statusDirty: 'Unsaved changes (Ctrl+S to save)',
+      statusDirty: 'Unsaved changes (Ctrl/⌘+S to save)',
       statusSaved: 'Saved — active on the next turn',
-      statusSaveFailed: 'Could not save changes (possible concurrent update). Your draft was kept; please retry.',
+      statusSaveFailed: 'Could not save changes (the settings may have changed elsewhere, or validation failed). Your draft was kept; discard it to load the latest settings, then try again.',
     }
 
     function normalizeConfig(raw) {
@@ -172,14 +176,14 @@ window.__ModuleLoader__.load({
 .dsh-pers-title {
   margin: 0;
   font-size: 18px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-weight: 500;
+  line-height: 26px;
   color: var(--dsw-alias-label-primary, inherit);
 }
 .dsh-pers-subtitle {
   margin: 0;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 18px;
   color: var(--dsw-alias-label-secondary, #888);
 }
 .dsh-pers-notice {
@@ -195,17 +199,17 @@ window.__ModuleLoader__.load({
 }
 .dsh-pers-section-title {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  line-height: 1.4;
-  color: var(--dsw-alias-label-secondary, #888);
+  line-height: 20px;
+  color: var(--dsw-alias-label-primary, inherit);
 }
 .dsh-pers-card {
   display: flex;
   flex-direction: column;
-  border-radius: var(--dsw-radius-lg, 12px);
-  border: 0.5px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.2));
-  background: var(--dsw-alias-bg-layer-2, transparent);
+  border-radius: var(--dsw-radius-xl, 12px);
+  border: 0.5px solid var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.2)));
+  background: var(--dsw-alias-settings-card-fill, transparent);
   padding: 4px 16px;
 }
 .dsh-pers-row {
@@ -235,10 +239,11 @@ window.__ModuleLoader__.load({
 .dsh-pers-hint {
   margin: 0;
   font-size: 12px;
-  line-height: 1.5;
-  color: var(--dsw-alias-label-tertiary, #888);
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary, #888);
 }
 .dsh-pers-switch {
+  box-sizing: border-box;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -247,16 +252,16 @@ window.__ModuleLoader__.load({
   padding: 2px;
   border: none;
   border-radius: 999px;
-  background: var(--dsw-alias-border-l4, rgba(128, 128, 128, 0.4));
+  background: var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.4));
   cursor: pointer;
   flex: none;
-  transition: background-color 140ms ease;
+  transition: background-color 120ms ease;
 }
 .dsh-pers-switch[aria-checked='true'] {
-  background: var(--dsw-alias-state-business-primary, #4d6bfe);
+  background: var(--dsw-alias-brand-primary, var(--dsw-alias-state-business-primary, #4d6bfe));
 }
 .dsh-pers-switch:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: default;
 }
 .dsh-pers-switch:focus-visible {
@@ -264,12 +269,16 @@ window.__ModuleLoader__.load({
   outline-offset: 2px;
 }
 .dsh-pers-switch-thumb {
+  display: block;
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--dsw-alias-bg-layer-1, #fff);
+  background: var(--dsw-alias-label-primary-foreground, #fff);
   transform: translateX(0);
-  transition: transform 140ms ease;
+  transition: transform 120ms ease;
+}
+.dsh-pers-switch[aria-checked='false'] .dsh-pers-switch-thumb {
+  background: var(--dsw-alias-switch-thumb, #fff);
 }
 .dsh-pers-switch[aria-checked='true'] .dsh-pers-switch-thumb {
   transform: translateX(16px);
@@ -277,33 +286,38 @@ window.__ModuleLoader__.load({
 .dsh-pers-segmented {
   display: inline-flex;
   align-items: center;
-  padding: 2px;
+  padding: 4px;
   border-radius: var(--dsw-radius-md, 8px);
-  border: 0.5px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.25));
-  background: var(--dsw-alias-bg-layer-1, transparent);
+  background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, 0.12));
   gap: 2px;
   flex-wrap: wrap;
 }
 .dsh-pers-seg-btn {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   border-radius: var(--dsw-radius-sm, 6px);
-  padding: 4px 10px;
+  height: 28px;
+  padding: 0 12px;
   font: inherit;
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
   cursor: pointer;
   background: transparent;
   color: var(--dsw-alias-label-secondary, #888);
   transition: background-color 120ms ease, color 120ms ease;
 }
 .dsh-pers-seg-btn[aria-checked='true'] {
-  background: var(--dsw-alias-bg-layer-4, rgba(128, 128, 128, 0.18));
+  background: var(--dsw-alias-bg-layer-1, #fff);
+  box-shadow: var(--dsw-elevation-soft, 0 1px 2px rgba(0, 0, 0, 0.08));
   color: var(--dsw-alias-label-primary, inherit);
-  font-weight: 500;
 }
 .dsh-pers-seg-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: default;
 }
 .dsh-pers-seg-btn:focus-visible {
@@ -339,7 +353,8 @@ window.__ModuleLoader__.load({
   line-height: 1.4;
 }
 .dsh-pers-select:focus-visible {
-  outline: none;
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4d6bfe));
+  outline-offset: 1px;
   border-color: var(--dsw-alias-state-business-primary, #4d6bfe);
 }
 .dsh-pers-select:disabled {
@@ -375,7 +390,8 @@ window.__ModuleLoader__.load({
   font-size: 13px;
 }
 .dsh-pers-input:focus-visible {
-  outline: none;
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4d6bfe));
+  outline-offset: 1px;
   border-color: var(--dsw-alias-state-business-primary, #4d6bfe);
 }
 .dsh-pers-editor-head {
@@ -393,7 +409,7 @@ window.__ModuleLoader__.load({
 .dsh-pers-textarea {
   box-sizing: border-box;
   width: 100%;
-  min-height: 240px;
+  min-height: 200px;
   padding: 12px;
   resize: vertical;
   border: 0.5px solid var(--dsw-alias-border-l4, rgba(128, 128, 128, 0.35));
@@ -408,7 +424,8 @@ window.__ModuleLoader__.load({
   color: var(--dsw-alias-label-tertiary, #888);
 }
 .dsh-pers-textarea:focus-visible {
-  outline: none;
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4d6bfe));
+  outline-offset: 1px;
   border-color: var(--dsw-alias-state-business-primary, #4d6bfe);
 }
 .dsh-pers-textarea:disabled {
@@ -448,11 +465,11 @@ window.__ModuleLoader__.load({
   background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, 0.12));
 }
 .dsh-pers-btn-danger {
-  color: var(--dsw-alias-label-error, #e5484d);
+  color: var(--dsw-alias-state-error-primary, #e5484d);
   border-color: var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.3));
 }
 .dsh-pers-btn-danger:hover:not(:disabled) {
-  background: var(--dsw-alias-interactive-bg-hover, rgba(229, 72, 77, 0.1));
+  background: var(--dsw-alias-interactive-bg-hover-danger, rgba(229, 72, 77, 0.1));
 }
 .dsh-pers-btn-primary {
   height: 32px;
@@ -482,7 +499,14 @@ window.__ModuleLoader__.load({
   min-width: 0;
 }
 .dsh-pers-status-error {
-  color: var(--dsw-alias-label-error, #e5484d);
+  color: var(--dsw-alias-state-error-primary, #e5484d);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dsh-pers-switch,
+  .dsh-pers-switch-thumb,
+  .dsh-pers-seg-btn {
+    transition: none;
+  }
 }
 `
 
@@ -510,6 +534,13 @@ window.__ModuleLoader__.load({
     function PersonalizationSection(props) {
       const { t, saveConfig } = props
       const snapshot = props.useForm(state => state)
+      const generatedId = useId()
+      const idPrefix = 'dsh-pers-' + (String(generatedId).replace(/[^a-zA-Z0-9_-]/g, '') || 'instance')
+      const enabledLabelId = idPrefix + '-enabled-label'
+      const scopeLabelId = idPrefix + '-scope-label'
+      const presetSelectId = idPrefix + '-preset-select'
+      const instructionsId = idPrefix + '-instructions'
+      const nameErrorId = idPrefix + '-name-error'
 
       const committed = useMemo(
         () => normalizeConfig(snapshot?.value),
@@ -526,13 +557,26 @@ window.__ModuleLoader__.load({
       const dirty = !sameConfig(draft, committed)
       const dirtyRef = useRef(dirty)
       dirtyRef.current = dirty
+      // Staged-edit fence: the Host revision this draft was derived from. It must
+      // not advance when another editor commits, or saving our stale draft would
+      // silently overwrite that change instead of reporting a conflict.
+      const baseRevisionRef = useRef(snapshot?.revision)
+      const savingRef = useRef(false)
+      // Last committed value this draft was known to track. Comparing the draft
+      // against it (not against the freshly changed committed value) is what
+      // distinguishes a pristine draft from real local edits when the Host
+      // publishes a later snapshot or the first ready snapshot after mount.
+      const previousCommittedRef = useRef(committed)
 
-      // Keep draft synced with external Host updates when the user has no unsaved edits.
+      // Adopt external Host updates only while the draft still matches the
+      // previously committed value; preserve real unsaved edits otherwise.
       useEffect(() => {
-        if (!dirtyRef.current) {
+        if (sameConfig(draft, previousCommittedRef.current)) {
           setDraft(committed)
+          baseRevisionRef.current = snapshot?.revision
         }
-      }, [committed])
+        previousCommittedRef.current = committed
+      }, [draft, committed, snapshot?.revision])
 
       if (!snapshot || snapshot.status === 'loading') {
         return h(
@@ -557,6 +601,10 @@ window.__ModuleLoader__.load({
       const activePreset = draft.presets.find(p => p.id === draft.activePresetId) ?? draft.presets[0]
 
       const updateDraft = (updater) => {
+        if (!dirtyRef.current) {
+          // First edit of this draft: remember the revision read before editing.
+          baseRevisionRef.current = snapshot?.revision
+        }
         setSaveFeedback(null)
         setDraft(prev => updater(prev))
       }
@@ -569,6 +617,29 @@ window.__ModuleLoader__.load({
       const handleScopeChange = (nextScope) => {
         if (disabled || draft.scope === nextScope) return
         updateDraft(prev => ({ ...prev, scope: nextScope }))
+      }
+
+      const handleScopeKeyDown = (event) => {
+        const currentIndex = SCOPE_VALUES.indexOf(draft.scope)
+        let nextIndex = currentIndex
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          nextIndex = (currentIndex + 1) % SCOPE_VALUES.length
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+          nextIndex = (currentIndex - 1 + SCOPE_VALUES.length) % SCOPE_VALUES.length
+        } else if (event.key === 'Home') {
+          nextIndex = 0
+        } else if (event.key === 'End') {
+          nextIndex = SCOPE_VALUES.length - 1
+        } else {
+          return
+        }
+        event.preventDefault()
+        const nextScope = SCOPE_VALUES[nextIndex]
+        handleScopeChange(nextScope)
+        if (typeof document !== 'undefined') {
+          const nextButton = document.getElementById(idPrefix + '-scope-' + nextScope)
+          if (nextButton && typeof nextButton.focus === 'function') nextButton.focus()
+        }
       }
 
       const handleSelectPreset = (event) => {
@@ -639,6 +710,7 @@ window.__ModuleLoader__.load({
       }
 
       const handleConfirmName = () => {
+        if (disabled) return
         const trimmed = nameInput.trim()
         if (trimmed.length === 0) {
           setNameError(t('presetNameEmpty'))
@@ -682,24 +754,27 @@ window.__ModuleLoader__.load({
         setNameError(null)
         setSaveFeedback(null)
         setDraft(committed)
+        baseRevisionRef.current = snapshot?.revision
       }
 
       const handleSave = async () => {
-        if (disabled || !dirty) return
+        if (disabled || !dirty || savingRef.current) return
+        savingRef.current = true
         setSaving(true)
         setSaveFeedback(null)
         try {
-          const accepted = await saveConfig(draft, snapshot.revision)
+          const accepted = await saveConfig(draft, baseRevisionRef.current ?? snapshot?.revision)
           setSaveFeedback(accepted ? 'saved' : 'failed')
         } catch (_error) {
           setSaveFeedback('failed')
         } finally {
+          savingRef.current = false
           setSaving(false)
         }
       }
 
-      const handleTextareaKeyDown = (event) => {
-        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+      const handleRootKeyDown = (event) => {
+        if ((event.ctrlKey || event.metaKey) && !event.altKey && String(event.key).toLowerCase() === 's') {
           event.preventDefault()
           void handleSave()
         }
@@ -732,7 +807,7 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        { className: 'dsh-pers-root' },
+        { className: 'dsh-pers-root', onKeyDown: handleRootKeyDown },
         h('style', null, STYLES),
 
         // Page Header
@@ -758,7 +833,7 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { className: 'dsh-pers-row-text' },
-                h('span', { className: 'dsh-pers-label', id: 'dsh-pers-enabled-label' }, t('enabledLabel')),
+                h('span', { className: 'dsh-pers-label', id: enabledLabelId }, t('enabledLabel')),
                 h('p', { className: 'dsh-pers-hint' }, t('enabledHint')),
               ),
               h(
@@ -767,7 +842,7 @@ window.__ModuleLoader__.load({
                   type: 'button',
                   role: 'switch',
                   'aria-checked': draft.enabled,
-                  'aria-labelledby': 'dsh-pers-enabled-label',
+                  'aria-labelledby': enabledLabelId,
                   className: 'dsh-pers-switch',
                   disabled,
                   onClick: handleToggleEnabled,
@@ -783,7 +858,7 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { className: 'dsh-pers-row-text' },
-                h('span', { className: 'dsh-pers-label', id: 'dsh-pers-scope-label' }, t('scopeLabel')),
+                h('span', { className: 'dsh-pers-label', id: scopeLabelId }, t('scopeLabel')),
                 h(
                   'p',
                   { className: 'dsh-pers-hint' },
@@ -795,17 +870,20 @@ window.__ModuleLoader__.load({
                 {
                   className: 'dsh-pers-segmented',
                   role: 'radiogroup',
-                  'aria-labelledby': 'dsh-pers-scope-label',
+                  'aria-labelledby': scopeLabelId,
                 },
                 h(
                   'button',
                   {
                     type: 'button',
+                    id: idPrefix + '-scope-main-only',
                     role: 'radio',
                     'aria-checked': draft.scope === 'main-only',
+                    tabIndex: draft.scope === 'main-only' ? 0 : -1,
                     className: 'dsh-pers-seg-btn',
                     disabled,
                     onClick: () => handleScopeChange('main-only'),
+                    onKeyDown: handleScopeKeyDown,
                   },
                   t('scopeMain'),
                 ),
@@ -813,11 +891,14 @@ window.__ModuleLoader__.load({
                   'button',
                   {
                     type: 'button',
+                    id: idPrefix + '-scope-global',
                     role: 'radio',
                     'aria-checked': draft.scope === 'global',
+                    tabIndex: draft.scope === 'global' ? 0 : -1,
                     className: 'dsh-pers-seg-btn',
                     disabled,
                     onClick: () => handleScopeChange('global'),
+                    onKeyDown: handleScopeKeyDown,
                   },
                   t('scopeGlobal'),
                 ),
@@ -839,14 +920,14 @@ window.__ModuleLoader__.load({
             h(
               'div',
               { className: 'dsh-pers-block' },
-              h('label', { className: 'dsh-pers-label', htmlFor: 'dsh-pers-preset-select' }, t('presetLabel')),
+              h('label', { className: 'dsh-pers-label', htmlFor: presetSelectId }, t('presetLabel')),
               h(
                 'div',
                 { className: 'dsh-pers-preset-bar' },
                 h(
                   'select',
                   {
-                    id: 'dsh-pers-preset-select',
+                    id: presetSelectId,
                     className: 'dsh-pers-select',
                     value: activePreset.id,
                     disabled,
@@ -914,10 +995,15 @@ window.__ModuleLoader__.load({
                     className: 'dsh-pers-input',
                     value: nameInput,
                     autoFocus: true,
+                    disabled,
+                    'aria-label': t('presetNameLabel'),
+                    'aria-invalid': Boolean(nameError),
+                    'aria-describedby': nameError ? nameErrorId : undefined,
                     placeholder: inlineMode === 'create'
                       ? t('presetCreatePlaceholder')
                       : t('presetRenamePlaceholder'),
                     onChange: (event) => {
+                      if (disabled) return
                       setNameInput(event.target.value)
                       if (nameError) setNameError(null)
                     },
@@ -928,6 +1014,7 @@ window.__ModuleLoader__.load({
                     {
                       type: 'button',
                       className: 'dsh-pers-btn dsh-pers-btn-primary',
+                      disabled,
                       onClick: handleConfirmName,
                     },
                     t('presetConfirm'),
@@ -942,7 +1029,7 @@ window.__ModuleLoader__.load({
                     t('presetCancel'),
                   ),
                   nameError
-                    ? h('p', { className: 'dsh-pers-status dsh-pers-status-error', role: 'alert' }, nameError)
+                    ? h('p', { id: nameErrorId, className: 'dsh-pers-status dsh-pers-status-error', role: 'alert' }, nameError)
                     : null,
                 )
                 : null,
@@ -951,7 +1038,7 @@ window.__ModuleLoader__.load({
               inlineMode === 'delete'
                 ? h(
                   'div',
-                  { className: 'dsh-pers-inline-bar', role: 'alert' },
+                  { className: 'dsh-pers-inline-bar', role: 'alertdialog', 'aria-label': t('presetDeleteConfirm') },
                   h(
                     'span',
                     { className: 'dsh-pers-status' },
@@ -962,6 +1049,8 @@ window.__ModuleLoader__.load({
                     {
                       type: 'button',
                       className: 'dsh-pers-btn dsh-pers-btn-danger',
+                      disabled,
+                      autoFocus: true,
                       onClick: handleConfirmDelete,
                     },
                     t('presetDeleteAction'),
@@ -986,19 +1075,18 @@ window.__ModuleLoader__.load({
               h(
                 'div',
                 { className: 'dsh-pers-editor-head' },
-                h('label', { className: 'dsh-pers-label', htmlFor: 'dsh-pers-instructions' }, t('instructionsLabel')),
+                h('label', { className: 'dsh-pers-label', htmlFor: instructionsId }, t('instructionsLabel')),
                 h('span', { className: 'dsh-pers-count' }, countText),
               ),
               h('p', { className: 'dsh-pers-hint' }, t('instructionsHint')),
               h('textarea', {
-                id: 'dsh-pers-instructions',
+                id: instructionsId,
                 className: 'dsh-pers-textarea',
                 value: activePreset.instructions,
                 placeholder: t('instructionsPlaceholder'),
                 disabled,
                 spellCheck: false,
                 onChange: handleInstructionsChange,
-                onKeyDown: handleTextareaKeyDown,
               }),
 
               // Footer actions

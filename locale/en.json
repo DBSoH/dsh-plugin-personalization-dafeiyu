@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Personalization",
-    "description": "Choose what the assistant should remember and how it responds. Open Settings → Personalization to manage switchable persona presets, toggle personalization on or off, and choose between main-chat-only or global (including subagents) scope. Appends instructions to the tail of the system prompt to preserve prefix KV Cache; disabling or turning off the plugin stops injection while keeping your saved presets intact."
+    "description": "Choose what the assistant should remember and how it responds. Open Settings → Personalization to manage switchable persona presets, toggle personalization on or off, and choose Main chat only (skips delegated subagents) or Global (incl. subagents). Active instructions are appended literally to the tail of the system prompt, keeping earlier prompt text cache-friendly and avoiding template errors; changes apply from the next model step. Presets are saved in your local DSH profile only and are sent to your configured model provider as part of the prompt. Turning personalization off stops future injection, keeps all presets, and appends a notice that supersedes earlier personalization instructions; unloading the plugin does the same with a retirement notice.",
+    "detail": "docs/DETAIL.md"
   }
 }

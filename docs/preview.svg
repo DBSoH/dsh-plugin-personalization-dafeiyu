@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" fill="none">
+  <defs>
+    <linearGradient id="pf-bg" x1="0" y1="0" x2="640" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#16204A"/>
+      <stop offset=".55" stop-color="#1D2B66"/>
+      <stop offset="1" stop-color="#263A86"/>
+    </linearGradient>
+    <radialGradient id="pf-glow-blue" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(566 46) rotate(128) scale(168 160)">
+      <stop stop-color="#6C8CFF" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#6C8CFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pf-glow-teal" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(70 280) rotate(-52) scale(150 132)">
+      <stop stop-color="#35D6C5" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#35D6C5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pf-active-card" x1="74" y1="124" x2="238" y2="202" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E5ECFF"/>
+    </linearGradient>
+    <linearGradient id="pf-avatar" x1="85" y1="145" x2="119" y2="179" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3BD8C5"/>
+      <stop offset="1" stop-color="#3F67F5"/>
+    </linearGradient>
+    <linearGradient id="pf-accent" x1="306" y1="176" x2="584" y2="238" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3F5EF5"/>
+      <stop offset=".55" stop-color="#5B7BFF"/>
+      <stop offset="1" stop-color="#8A9EFF"/>
+    </linearGradient>
+    <linearGradient id="pf-prompt-stroke" x1="286" y1="42" x2="604" y2="258" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#A9BCFF" stop-opacity=".08"/>
+    </linearGradient>
+    <filter id="pf-card-shadow" x="52" y="108" width="210" height="112" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#050A24" flood-opacity=".45"/>
+    </filter>
+    <filter id="pf-tail-glow" x="286" y="164" width="318" height="94" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#2A4BFF" flood-opacity=".45"/>
+    </filter>
+  </defs>
+
+  <rect width="640" height="300" rx="28" fill="url(#pf-bg)"/>
+  <circle cx="566" cy="46" r="168" fill="url(#pf-glow-blue)"/>
+  <circle cx="70" cy="280" r="150" fill="url(#pf-glow-teal)"/>
+
+  <g fill="#FFFFFF" opacity=".2">
+    <circle cx="40" cy="38" r="1.6"/>
+    <circle cx="55" cy="38" r="1.6"/>
+    <circle cx="70" cy="38" r="1.6"/>
+    <circle cx="40" cy="53" r="1.6"/>
+    <circle cx="55" cy="53" r="1.6"/>
+    <circle cx="40" cy="68" r="1.6"/>
+  </g>
+
+  <!-- Inactive preset cards behind the selected one -->
+  <rect x="42" y="64" width="150" height="56" rx="16" fill="#FFFFFF" fill-opacity=".06" stroke="#FFFFFF" stroke-opacity=".14"/>
+  <circle cx="66" cy="92" r="10" fill="#9CB1FF" fill-opacity=".55"/>
+  <rect x="83" y="82" width="56" height="6" rx="3" fill="#FFFFFF" fill-opacity=".42"/>
+  <rect x="83" y="95" width="82" height="5" rx="2.5" fill="#FFFFFF" fill-opacity=".2"/>
+
+  <rect x="56" y="96" width="150" height="56" rx="16" fill="#FFFFFF" fill-opacity=".09" stroke="#FFFFFF" stroke-opacity=".17"/>
+  <circle cx="80" cy="124" r="10" fill="#8FA6FF" fill-opacity=".7"/>
+  <rect x="97" y="114" width="60" height="6" rx="3" fill="#FFFFFF" fill-opacity=".5"/>
+  <rect x="97" y="127" width="88" height="5" rx="2.5" fill="#FFFFFF" fill-opacity=".24"/>
+
+  <!-- Active preset card -->
+  <g filter="url(#pf-card-shadow)">
+    <rect x="72" y="126" width="166" height="76" rx="18" fill="url(#pf-active-card)" stroke="#FFFFFF" stroke-opacity=".7"/>
+  </g>
+  <circle cx="102" cy="162" r="17" fill="url(#pf-avatar)"/>
+  <path d="M102 152L104.2 159.3L111.5 161.5L104.2 163.7L102 171L99.8 163.7L92.5 161.5L99.8 159.3L102 152Z" fill="#FFFFFF" fill-opacity=".95"/>
+  <rect x="128" y="148" width="62" height="8" rx="4" fill="#1B2868"/>
+  <rect x="128" y="164" width="88" height="6" rx="3" fill="#6576B5" fill-opacity=".7"/>
+  <rect x="128" y="176" width="58" height="6" rx="3" fill="#6576B5" fill-opacity=".45"/>
+  <circle cx="220" cy="140" r="11" fill="#3F5EF5"/>
+  <path d="M215.5 140L218.7 143.2L224.2 137" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Flow from the selected preset into the tail of the system prompt -->
+  <path d="M249 166C265 166 268 201 300 203" stroke="#A9BCFF" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 7"/>
+  <path d="M292 196L300 203L292 209" stroke="#A9BCFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M268 114.5L269.1 120.9L275.5 122L269.1 123.1L268 129.5L266.9 123.1L260.5 122L266.9 120.9L268 114.5Z" fill="#FFD37A" fill-opacity=".9"/>
+
+  <!-- Prompt card: stable prefix with a cache lock, highlighted personalization tail -->
+  <rect x="286" y="42" width="318" height="216" rx="24" fill="#08112F" fill-opacity=".66"/>
+  <rect x="286.5" y="42.5" width="317" height="215" rx="23.5" stroke="url(#pf-prompt-stroke)" stroke-width="1.2"/>
+
+  <circle cx="312" cy="66" r="4.2" fill="#FF8C9F"/>
+  <circle cx="328" cy="66" r="4.2" fill="#FFD16B"/>
+  <circle cx="344" cy="66" r="4.2" fill="#56DDB6"/>
+  <rect x="540" y="62" width="38" height="8" rx="4" fill="#FFFFFF" fill-opacity=".14"/>
+
+  <rect x="310" y="92" width="186" height="9" rx="4.5" fill="#D2DCFF" fill-opacity=".7"/>
+  <rect x="310" y="110" width="214" height="7" rx="3.5" fill="#B5C5FF" fill-opacity=".32"/>
+  <rect x="310" y="125" width="184" height="7" rx="3.5" fill="#B5C5FF" fill-opacity=".24"/>
+  <rect x="310" y="140" width="204" height="7" rx="3.5" fill="#B5C5FF" fill-opacity=".2"/>
+
+  <rect x="544" y="86" width="34" height="34" rx="10" fill="#FFFFFF" fill-opacity=".08" stroke="#FFFFFF" stroke-opacity=".18"/>
+  <rect x="554" y="102" width="14" height="11" rx="3" fill="#B8C8FF"/>
+  <path d="M557 102V98.8A4 4 0 01565 98.8V102" stroke="#B8C8FF" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="561" cy="107.5" r="1.4" fill="#1B2A6B"/>
+
+  <path d="M310 163H578" stroke="#FFFFFF" stroke-opacity=".14" stroke-dasharray="2 6" stroke-linecap="round"/>
+
+  <g filter="url(#pf-tail-glow)">
+    <rect x="306" y="176" width="278" height="62" rx="16" fill="url(#pf-accent)"/>
+  </g>
+  <rect x="306.5" y="176.5" width="277" height="61" rx="15.5" stroke="#FFFFFF" stroke-opacity=".32"/>
+
+  <circle cx="330" cy="207" r="13" fill="#FFFFFF" fill-opacity=".92"/>
+  <path d="M330 199L331.6 204.6L336.9 206.2L331.6 207.8L330 213.4L328.4 207.8L323.1 206.2L328.4 204.6L330 199Z" fill="#3F5EF5"/>
+  <rect x="352" y="193" width="78" height="8" rx="4" fill="#FFFFFF" fill-opacity=".95"/>
+  <rect x="352" y="207" width="162" height="6" rx="3" fill="#FFFFFF" fill-opacity=".68"/>
+  <rect x="352" y="219" width="112" height="6" rx="3" fill="#FFFFFF" fill-opacity=".42"/>
+  <path d="M560 190L561.8 195.2L567 197L561.8 198.8L560 204L558.2 198.8L553 197L558.2 195.2L560 190Z" fill="#FFE08A" fill-opacity=".95"/>
+</svg>

@@ -1,12 +1,12 @@
 {
   "name": "dsh-plugin-personalization-dafeiyu",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Personalize DeepSeek Harness with KV-cache-friendly global or main-chat instructions and switchable persona presets.",
   "license": "MIT",
   "author": "DBSoH",
   "type": "module",
   "engines": {
-    "dsh": "^0.3.0-rc.1"
+    "dsh": "^0.3.0-rc.2"
   },
   "repository": {
     "type": "git",
@@ -36,13 +36,15 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
+    "docs",
     "README.md",
     "README.zh.md",
     "LICENSE"
   ],
   "scripts": {
     "test": "node --test tests/plugin.test.mjs",
-    "pack:release": "npm pack"
+    "pack:release": "npm pack",
+    "build:index": "node scripts/build-plugin-index.mjs"
   },
   "dsh": {
     "bundle": {

@@ -16,11 +16,29 @@ export const name = 'personalization-dafeiyu'
 export const SECTION_NAME = 'user:personalization'
 
 /**
- * Tail placement right after `DEPLOYMENT_PERSONA_SUFFIX` (10200).
+ * Default tail placement right after `DEPLOYMENT_PERSONA_SUFFIX` (10200).
  * Keeps every built-in Harness identity, tool policy, and runtime section
  * byte-identical ahead of user edits so prefix KV caching stays warm.
+ *
+ * At activation `resolveSectionOrder` asks the runtime for the current suffix
+ * order and adds `SECTION_ORDER_GAP`, so a future reallocation of built-in
+ * sections keeps personalization at the tail. This constant is the fallback
+ * for runtimes without `getSectionOrder`.
  */
 export const SECTION_ORDER = 10250
+
+/** Distance kept between the runtime's deployment persona suffix and this section. */
+export const SECTION_ORDER_GAP = 50
+
+/**
+ * Notice prepended to an update. The replacement text is static in the current
+ * prompt API, so it must stay truthful both when new instructions follow and
+ * when the tail becomes empty because personalization was turned off or cleared.
+ */
+export const REPLACEMENT_NOTICE = 'The user updated their personalization instructions. From this point onward, follow any personalization instructions shown below; if none are shown, earlier personalization instructions no longer apply.'
+
+/** Notice sent when the plugin registration itself is disposed or unloaded. */
+export const RETIREMENT_NOTICE = 'Personalization is no longer active. Earlier personalization instructions no longer apply.'
 
 export const DEFAULT_PRESETS = [
   {
@@ -37,10 +55,10 @@ const PresetSchema = z.object({
 })
 
 export const Config = z.object({
-  enabled: z.boolean().default(true).volatile(),
-  scope: z.union(['main-only', 'global']).default('main-only').volatile(),
-  activePresetId: z.string().default('default').volatile(),
-  presets: z.array(PresetSchema).default(DEFAULT_PRESETS).volatile(),
+  enabled: z.boolean().default(true).description('Inject the active personalization preset into prompts. Saved presets stay intact when off.').volatile(),
+  scope: z.union(['main-only', 'global']).default('main-only').description('Where to inject: main-only skips delegated subagent sessions; global includes them.').volatile(),
+  activePresetId: z.string().default('default').description('ID of the preset selected for injection.').volatile(),
+  presets: z.array(PresetSchema).default(DEFAULT_PRESETS).description('Saved persona presets: a stable id, a display name, and literal instruction text.').volatile(),
 })
 
 function readVolatile(value, fallback) {
@@ -58,6 +76,18 @@ function readVolatile(value, fallback) {
  */
 export function isSubagentAssembly(assembly) {
   return assembly?.session?.header?.origin === 'subagent'
+}
+
+/**
+ * Place the section right after the runtime's deployment persona suffix.
+ * Falls back to the published default when the runtime does not expose the
+ * order lookup or returns a non-finite value.
+ * @param {object | undefined} systemPrompt the injected systemPrompt service.
+ * @returns {number} numeric prompt-section sort order.
+ */
+export function resolveSectionOrder(systemPrompt) {
+  const suffixOrder = systemPrompt?.getSectionOrder?.('DEPLOYMENT_PERSONA_SUFFIX')
+  return Number.isFinite(suffixOrder) ? suffixOrder + SECTION_ORDER_GAP : SECTION_ORDER
 }
 
 /**
@@ -93,11 +123,11 @@ export function apply(ctx, config) {
     child.effect(
       () => child.systemPrompt.section({
         name: SECTION_NAME,
-        order: SECTION_ORDER,
+        order: resolveSectionOrder(child.systemPrompt),
         interpolate: false,
         text: (assembly) => resolveActiveInstructions(config, assembly),
-        replacement: 'The user updated their personalization instructions. Follow the updated instructions below from this point onward.',
-        retirement: 'The user disabled or cleared their personalization instructions.',
+        replacement: REPLACEMENT_NOTICE,
+        retirement: RETIREMENT_NOTICE,
       }),
       'personalization-dafeiyu: system prompt section',
     )

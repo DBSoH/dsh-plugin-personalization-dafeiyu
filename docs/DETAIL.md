@@ -1,0 +1,1 @@
+![Text-free illustration: three overlapping persona preset cards on the left, the selected card connecting to a highlighted tail section of a system prompt card on the right, whose earlier sections stay locked for caching](preview.svg)
