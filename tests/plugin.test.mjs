@@ -372,6 +372,41 @@ test('manifest, locales, detail documents, patch, and artwork follow the DSH 0.3
   assert.doesNotMatch(svg, /\son[a-z]+\s*=/i)
 })
 
+test('Published plugin index offers the current package from a pinned Git commit for in-app updates', () => {
+  const pkg = readJson('package.json')
+  const index = readJson('plugin-index.json')
+  assert.equal(index.format, 1)
+  assert.ok(index.title && typeof index.title.en === 'string' && typeof index.title.zh === 'string')
+  assert.ok(Array.isArray(index.plugins) && index.plugins.length === 1)
+  const plugin = index.plugins[0]
+  assert.equal(plugin.name, pkg.name)
+  assert.equal(plugin.title.en, readJson('locale/en.json').meta.title)
+  assert.equal(plugin.title.zh, readJson('locale/zh.json').meta.title)
+  assert.equal(plugin.icon, 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(ROOT, 'icon.svg')).toString('base64'))
+  assert.equal(plugin.repository.url, 'https://github.com/DBSoH/dsh-plugin-personalization-dafeiyu')
+  const version = plugin.versions.find(entry => entry.version === pkg.version)
+  assert.ok(version, 'index must list the current package version')
+  assert.equal(version.source.type, 'git')
+  assert.equal(version.source.url, 'https://github.com/DBSoH/dsh-plugin-personalization-dafeiyu')
+  assert.match(version.source.commit, /^[0-9a-f]{40}$/)
+  assert.equal(version.engines.dsh, pkg.engines.dsh)
+  assert.ok(Number.isInteger(version.publishTimestamp) && version.publishTimestamp > 0)
+  // The pinned commit must really carry the published manifest version and DSH range.
+  if (fs.existsSync(path.join(ROOT, '.git'))) {
+    const pinned = JSON.parse(execFileSync('git', ['show', version.source.commit + ':package.json'], { cwd: ROOT, encoding: 'utf8' }))
+    assert.equal(pinned.name, pkg.name)
+    assert.equal(pinned.version, pkg.version)
+    assert.equal(pinned.engines.dsh, pkg.engines.dsh)
+    assert.equal(pinned.dsh.bundle.patch, pkg.dsh.bundle.patch)
+  }
+  // The previous release stays listed for rollback and for testing update discovery.
+  const previous = plugin.versions.find(entry => entry.version === '0.1.0')
+  assert.ok(previous)
+  assert.equal(previous.source.type, 'git')
+  assert.equal(previous.source.url, version.source.url)
+  assert.notEqual(previous.source.commit, version.source.commit)
+})
+
 test('Host Config schema marks all user-facing fields as volatile and describes them for the config catalog', () => {
   const dict = hostMod.Config.dict
   for (const field of ['enabled', 'scope', 'activePresetId', 'presets']) {

@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Personalization (dafeiyu) updates",
+    "zh": "大肥鱼个性化插件更新"
+  },
+  "description": {
+    "en": "Update channel for dsh-plugin-personalization-dafeiyu, served from its public GitHub repository.",
+    "zh": "dsh-plugin-personalization-dafeiyu 的更新通道，由公开的 GitHub 仓库直接提供。"
+  },
+  "plugins": [
+    {
+      "name": "dsh-plugin-personalization-dafeiyu",
+      "title": {
+        "en": "Personalization",
+        "zh": "个性化"
+      },
+      "description": {
+        "en": "Personalize DeepSeek Harness with KV-cache-friendly global or main-chat instructions and switchable persona presets.",
+        "zh": "在 DeepSeek Harness 中管理可切换的人设预设，以对 KV Cache 友好的方式注入系统提示词，并可选择仅主对话或全局（含子代理）生效。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2IiBmaWxsPSJub25lIj4NCiAgPGRlZnM+DQogICAgPGxpbmVhckdyYWRpZW50IGlkPSJwZXJzLWRhZmVpeXUtZ3JhZCIgeDE9IjgiIHkxPSI4IiB4Mj0iMjgiIHkyPSIyOCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzVCN0JGRiIvPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjM0E1NkU4Ii8+DQogICAgPC9saW5lYXJHcmFkaWVudD4NCiAgPC9kZWZzPg0KICA8Y2lyY2xlIGN4PSIxNi41IiBjeT0iMTMiIHI9IjQuMiIgZmlsbD0idXJsKCNwZXJzLWRhZmVpeXUtZ3JhZCkiLz4NCiAgPHBhdGggZD0iTTkuNSAyNi4yQzEwLjMgMjIuMSAxMy4xIDE5LjYgMTYuNSAxOS42QzE5LjkgMTkuNiAyMi43IDIyLjEgMjMuNSAyNi4yQzIzLjYgMjYuOCAyMy4xIDI3LjMgMjIuNSAyNy4zSDEwLjVDOS45IDI3LjMgOS40IDI2LjggOS41IDI2LjJaIiBmaWxsPSJ1cmwoI3BlcnMtZGFmZWl5dS1ncmFkKSIvPg0KICA8cGF0aCBkPSJNMjYgOC4yTDI2LjggMTAuN0wyOS4zIDExLjVMMjYuOCAxMi4zTDI2IDE0LjhMMjUuMiAxMi4zTDIyLjcgMTEuNUwyNS4yIDEwLjdMMjYgOC4yWiIgZmlsbD0iIzdEOTZGRiIvPg0KPC9zdmc+DQo=",
+      "author": "DBSoH",
+      "homepage": "https://github.com/DBSoH/dsh-plugin-personalization-dafeiyu#readme",
+      "repository": {
+        "url": "https://github.com/DBSoH/dsh-plugin-personalization-dafeiyu"
+      },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1797301267,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/DBSoH/dsh-plugin-personalization-dafeiyu",
+            "commit": "07ac7bac6b10b24f01ad5e6c43fd7f4d10ee1a01"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.2"
+          }
+        },
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1797089466,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/DBSoH/dsh-plugin-personalization-dafeiyu",
+            "commit": "99c9186af2990ae7db687c279de4a7c2a43f45dc"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1"
+          }
+        }
+      ]
+    }
+  ]
+}
